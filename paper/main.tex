@@ -1,0 +1,210 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[hidelinks,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
+
+\title{Equality of Single-Site and Mean Sleeper Density and $L^2$ Bulk Convergence for Wired Activated Random Walk on $\mathbb{Z}^d$}
+\author{Bo Chen\\University of Hong Kong}
+\date{December 26, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve OpenPhysics Commons problem PC-10347 unconditionally in every dimension $d \ge 1$ and for every finite sleep rate $\lambda > 0$. For the wired activated random walk stationary law $\pi_{V_n}$ on $V_n = \{-n, \dots, n\}^d$ (and more generally along any F\o{}lner sequence with vanishing boundary-to-volume ratio), let $F_n$ denote the empirical fraction of sites holding a sleeper under $\pi_{V_n}$. We prove that
+\[
+\pi_{V_n}(\eta_0 = 1) - \mathbb{E}[F_n] \longrightarrow 0 \qquad (n \to \infty),
+\]
+and moreover that $F_n$ converges in $L^2$ to the limiting central-site density $\rho = \lim_{n\to\infty} \pi_{V_n}(\eta_0 = 1) = \nu(\eta_0 = 1)$. Part~I establishes exact finite-graph stochastic monotonicity under single-particle addition and restoration of killed jumps (verified symbolically in \texttt{scripts/marked.py}); Part~II establishes mixing and the infinite-volume stationary local limit $\nu$; and Part~III combines interior cube monotonicity $\rho_m \le \pi_V(\eta_x = 1) \le \rho$ on sites at distance $> dm$ from the boundary with mixing and ordered coupling to prove both mean equality and $L^2$ convergence.
+\end{abstract}
+\tableofcontents
+\section{Part I: Finite-Graph Monotonicity Under Particle Addition and Restoration of Killed Jumps}
+
+\textbf{Theorem.} Fix \(0<\lambda<\infty\). For any two nested finite intervals of \(\mathbb Z\), the stationary sleeper set in the larger interval stochastically dominates the stationary sleeper set in the smaller interval, extended by vacancies. Consequently every fixed-window pattern probability has a limit along increasing centered intervals. The limiting law is invariant under translations and reflections.
+
+The finite intervals use nearest-neighbor jumps with probability \(1/2\) in each direction, killing at the first exit. At each drive step an active particle is added uniformly and the system is stabilized. Stochastic domination means comparison of expectations of all increasing functions under inclusion of sleeper sets.
+
+The proof establishes the active-input monotonicity condition in issue 7830 of Yixiong Chen. We prove a stronger comparison for every increasing test on every finite graph with a reachable sink. We also give a direct argument for the effect of restoring a killed jump. Neither comparison assumes that arbitrary initial sleepers are harmless. Indeed adding an active particle to a sleeper on the one-vertex interval can empty the site. We will identify the stationary law using an entirely active input.
+
+\subsection{1. Finite stabilization and its algebra}
+
+Let \(V\) be a finite vertex set. Write \(P_{ij}\) for the transition probabilities of a jump within \(V\), with the remaining probability going to a sink. Allow labels on sink transitions. Every vertex must have a positive-probability path to the sink. One may allow positive finite site-dependent sleep rates. Write
+\[
+ s_i=\frac{\lambda_i}{1+\lambda_i},\qquad q_i=1-s_i,\qquad
+ t_i=\frac{q_i}{s_i}.
+\]
+A site with one active particle sleeps on the next instruction with probability \(s_i\), otherwise it jumps. With two or more active particles, a sleep instruction has no effect. The jump destination has law given above, independently at each instruction.
+
+For clarity, these instructions give the same stabilized law as the stated continuous-time process. Assign independent instruction stacks to the sites and process any active site at each step. In continuous time, conditional on which site next acts, the instruction for a lone particle has the given probabilities. At a multiply occupied site one can skip ineffective sleeps until a jump. The stabilized states and exit counts do not depend on the legal order of processing. Here are details.
+
+Order local states as \(0<\mathrm{sleep}<1<2<\cdots\), where integers count active particles. At a single site, an arrival just after a legal instruction can be moved to just before it, preserving legality and the resulting local state. This includes an arrival waking a particle that just slept. For local bookkeeping a self-loop jump is a departure followed by an immediate arrival. Thus for a fixed number of instructions used at a site, we may move all arrivals there to the beginning when computing its final state. The local instruction maps are increasing on their legal domains. If a legal run first tries to exceed the instruction count of a stabilizing run at a site, the two runs have so far used the same number of instructions there. The first run has received at most as many arrivals there, since it has used at most the other counts everywhere. Its site must therefore already be stable, a contradiction. Two legal stabilizing runs have identical counts and outputs.
+
+For a fixed finite input there is a geometric tail on the number of instructions in blocks of bounded length. In fact prescribe jumps decreasing the distance to the sink at every active site until stabilization. Their probability is bounded below uniformly over the finitely many states with at most the initial particle count, and each jump decreases the sum of the distances. This argument also applies below uniformly over a compact parameter interval whenever the required paths have probabilities bounded away from zero. Unused stacks after any finite legal stabilization are fresh. Bringing additional arrivals to the beginning preserves the legality of the earlier instructions, so sequential addition and stabilization can equally be performed with all the additions present at the outset. This proves commutation of the addition operators, including any multiplicative weights for exits.
+
+We use one probability-generating variable \(y\) for a designated class of sink transitions, called marked exits. Other sink transitions have weight one. For \(0\le y\le1\), write \(c_i(y)\) for the sum of the weighted sink probabilities on a jump from \(i\). For a subset \(W\subseteq V\) work on \(W\) with the same \(c_i(y)\), giving weight zero to every transition from \(W\) into \(V\setminus W\). Thus a trajectory making such a transition contributes nothing. We call this the restricted process on \(W\).
+
+Use column vectors indexed by sleeper sets \(S\subseteq W\), with basis \(e_S\). Let \(x_i\) be the operator of adding an active particle at \(i\in W\), stabilizing, and weighting the result by \(y\) per marked exit, discarding forbidden trajectories. Define
+\[
+ m_i=c_i(y)I+\sum_{l\in W}P_{il}x_l,\qquad
+ z_i=(1+t_i)x_i-t_i m_i.
+\]
+Two active particles at a site force a jump before either can sleep. A lone particle added to a vacant site can sleep immediately. Therefore
+\[
+       x_i(x_i-m_i)=0,\qquad z_i e_S=e_{S\cup\{i\}}\quad(i\notin S).   \tag{1}
+\]
+The second equality follows by taking the first instruction at \(i\) in the stabilization.
+
+We identify vectors with elements of the commutative polynomial algebra on the \(x_i\) modulo just the first relations in (1), acting on \(e_\varnothing\). To justify this identification, write \(x_B=\prod_{l\in B}x_l\). For \(i\in B\), \(x_B x_i=x_B m_i\). Simultaneously solve these equations for the products \(x_B x_i\), \(i\in B\), using invertibility of \(I-P_{BB}\) by transience. This expresses them as combinations of squarefree products. The squarefree span is thus closed under multiplication by each \(x_i\), and the dimension is at most \(2^{|W|}\). By (1) the squarefree \(z_S=\prod_{i\in S}z_i\) give all \(2^{|W|}\) basis vectors. This proves the identification, with the \(z_S\) basis corresponding exactly to sleeper probabilities.
+
+\subsection{2. Projections that remove trajectories visiting a site}
+
+For \(j\in W\) write \(W-j=W\setminus\{j\}\). Define \(D_j^W\) from vectors on \(W\) to vectors on \(W-j\) by substituting \(x_j=0\) and keeping the other active variables. This is well-defined by (1), since all remaining relations become those of the restricted process on \(W-j\). The operation depends on \(y\). For an active input, represented by a product of the \(x_i\) with repetitions allowed, the result counts precisely the trajectories never visiting \(j\), including at the initial time. In particular these vectors are nonnegative. Also removals commute,
+\[
+             D_j^{W-k}D_k^W=D_k^{W-j}D_j^W\qquad (j\ne k).            \tag{2}
+\]
+
+For arbitrary sleeper vectors let \(\Pi_{j0}^W,\Pi_{j1}^W\) select the components with \(j\) vacant or occupied, respectively, and erase \(j\). Write \(E_j^W\) for extension from \(W-j\) to \(W\) by declaring \(j\) vacant. Let
+\[
+ M_j^W=c_j(y)I+\sum_{l\in W-j}P_{jl}x_l^{\,W-j}
+\]
+act on the smaller space, with the superscript specifying the restricted operators. This represents a jump from \(j\), followed by stabilization with visits to \(j\) forbidden. Substituting into the stable monomials gives
+\[
+       D_j^W=\Pi_{j0}^W-t_j M_j^W\Pi_{j1}^W,\qquad
+       A_j^W=I-E_j^W D_j^W.                                         \tag{3}
+\]
+Here \(z_i\) for \(i\ne j\) becomes the same stable variable in the smaller algebra and \(z_j\) becomes \(-t_j M_j^W\). In particular \(D_j^W E_j^W=I\). The operator \(A_j^W\) has nonnegative entries. It annihilates the components with \(j\) vacant and sends an occupied component to itself plus the nonnegative contribution \(t_j E_j^W M_j^W\Pi_{j1}^W\) from that component.
+
+We claim the following cone is preserved by every \(A_k^W\),
+\[
+        \mathcal C_W=\{p\ge0:\ D_j^W p\ge0\text{ for all }j\in W\}.    \tag{4}
+\]
+All inequalities are coordinatewise. The case \(j=k\) follows from \(D_k^W A_k^W=0\). For distinct sites define
+\[
+ B_{jk}= M_j^W E_k^{W-j}-E_k^{W-j}M_j^{W-k}.
+\]
+This operator from \(W-\{j,k\}\) to \(W-j\) is nonnegative. In the first term start with \(k\) vacant, make the jump from \(j\), then stabilize forbidding \(j\). The second term keeps just the same trajectories that additionally avoid \(k\), with the same weights. Comparing (3) in the two domains gives
+\[
+ D_j^W E_k^W
+       = E_k^{W-j}D_j^{W-k}-t_j B_{jk}\Pi_{j1}^{W-k}.
+\]
+By (2) it follows that
+\[
+ \boxed{\quad D_j^W A_k^W
+        = A_k^{W-j} D_j^W+t_j B_{jk}\Pi_{j1}^{W-k}D_k^W .\quad}     \tag{5}
+\]
+Both terms on the right are nonnegative on \(\mathcal C_W\). This proves the claim. Moreover, on this cone, \(0\le A_k^W p\le p\) by (3).
+
+\subsection{3. Adding a particle}
+
+Return to \(W=V,\ y=1\) and omit domain superscripts. Let \(p\in\mathcal C_V\). The vector \(A_i p\) belongs to the kernel of \(D_i\). In the algebra this kernel is the ideal generated by \(x_i\), since imposing \(x_i=0\) gives exactly the smaller algebra. Hence (1) implies \((x_i-m_i)A_i p=0\). Define \(T_i=q_i I+s_i A_i\), which preserves the cone and satisfies \(0\le T_i p\le p\) there. Using \(p=E_i D_i p + A_i p\), \(x_i=s_i z_i+q_i m_i\), and the fact that the jump probabilities sum to one including the sink, we obtain
+\[
+ (x_i-I)p
+    =s_i(z_i-I)E_iD_i p+
+                  \sum_{l\in V}P_{il}(x_l-I)T_i p.                 \tag{6}
+\]
+The first term is a nonnegative combination of differences \(e_{S\cup\{i\}}-e_S\) with \(i\notin S\). Iterate (6) in the remaining terms. At depth \(m\) every remaining vector inside a difference \(x_l-I\) is still in the cone, dominated by \(p\) coordinatewise. Since \(x_l\) is stochastic, the sum of the \(\ell^1\) norms of the remaining terms is at most
+\[
+                  2\|p\|_1 \Pr_i(\text{walk survives }m\text{ jumps}),
+\]
+which tends to zero by transience. Thus \((x_i-I)p\) pairs nonnegatively with every increasing function of the sleeper set.
+
+Every purely active input has a stabilized law in the cone by the no-visit interpretation of \(D_i\). Consequently any further active particle at any vertex increases this law in stochastic order. The statement handles arbitrary finite multiplicities, including zero initial particles. The input condition is essential.
+
+\subsection{4. Restoring a killed jump}
+
+Take one labeled jump option of fixed probability \(a>0\) at a vertex \(o\). When chosen it sends the particle to \(b\in V\) with probability \(\theta\), and kills it otherwise. Assume the graph at \(\theta=1\) still has a sink reachable from every vertex. Then all intermediate graphs do too. Start with any fixed finite active input. Denote the terminal sleeper law by \(p_\theta\). Let \(N\) be the number of kills by the designated option, and \(S\) the final sleeper set. Put \(w_\theta=\mathbb E_\theta[N e_S]\).
+
+First \(w_\theta\in\mathcal C_V\), using the cone for this \(\theta\) at \(y=1\). Mark precisely these kills and form \(p_\theta(y)=\mathbb E_\theta[y^N e_S]\). For each \(j\), the vector \(D_j(y)p_\theta(y)\) counts paths never visiting \(j\) with the same weights. Its derivative from the left at one is nonnegative. The entries of \(M_j(y)\) have nonnegative derivatives there as well, being generating functions with nonnegative coefficients. These generating functions are polynomials, since the number of kills cannot exceed the number of particles supplied, counting any starting sleepers. Differentiating (3) in the fixed sleeper coordinates gives
+\[
+ D_j(1) w_\theta
+   =\left.\frac{d}{dy}\{D_j(y)p_\theta(y)\}\right|_{y=1}
+                       +t_j M_j'(1)\Pi_{j1}p_\theta\ \ge0 .          \tag{7}
+\]
+
+For \(0<\theta<1\), with \(x_b\) the ordinary addition operator at this value of \(\theta\),
+\[
+                 \frac{d}{d\theta}p_\theta
+                         = \frac{1}{1-\theta}(x_b-I)w_\theta .       \tag{8}
+\]
+To verify it, use a fixed deterministic legal processing rule. Differentiate the probability of each finite trajectory by choosing one occurrence of the designated option and differentiating its Bernoulli decision. This is justified on compact subintervals of \((0,1)\) by the geometric tail and a bound on the absolute logarithmic derivative of each trajectory by a constant times its length. Conditional on the history just before that decision, the two possible continuations begin in states differing by one active particle added at \(b\). By the abelian property, the conditional law in the return case is \(x_b\) applied to the terminal law in the kill case. The difference is therefore \(x_b-I\) applied to the latter law. Summing over such histories counts each actual kill once after multiplication by \(1-\theta\). This proves (8).
+
+By (7) and §3, (8) is nonnegative against every increasing test. Continuity to both endpoints follows by finite-time approximation and the geometric tail. For uniformity near either endpoint use paths leading to the sink in the graph at that endpoint, whose probabilities remain bounded below in a neighborhood. Thus restoring a killed jump increases the stabilized sleeper law.
+
+\subsection{5. Stationarity and the interval limit}
+
+On a finite interval with killed exits and uniform drive, the stabilization from one active at every site is stationary. Indeed for \(B=V\) the relations in §1, with \(y=1\), have the unique solution \(x_Vx_i=x_V\) for all \(i\). This gives invariance under each drive site. From any stable configuration one can successively wake sleepers by adding at their sites and prescribing only jumps along paths to the sink until the activated particles exit. Repeating as needed clears the configuration with positive probability. From empty, adding at desired sites and sleeping immediately produces any specified sleeper set with positive probability. Hence the finite drive chain is irreducible and the invariant probability is unique.
+
+Embed a smaller interval in a larger one. Initially kill the jumps from the smaller interval to the additional sites and start with one active on each old site only. The resulting law is the old stationary law extended by vacancies. Add one active on each new site, using §3. Restore the killed options one at a time, using §4. Every intermediate graph has a reachable sink from every site, since the completely restored graph has this property and an extra killing option only shortens an exit path. The fully restored law is the new stationary law. This proves the stated domination.
+
+For a fixed finite set \(B\), the probability that every site of \(B\) is a sleeper increases along nested intervals and is bounded by one. Its limit along the centered intervals equals its supremum over all finite intervals containing \(B\), by cofinality. For disjoint finite \(B,C\), the event that every site of \(B\) is occupied and every site of \(C\) is vacant has probability
+\[
+         \sum_{J\subseteq C}(-1)^{|J|}
+                    \Pr(B\cup J\text{ consists of sleepers}).
+\]
+Thus every pattern probability converges. The limits are consistent finite-dimensional probabilities and determine a probability law on \(\{0,1\}^{\mathbb Z}\). The supremum characterization and covariance of the finite model under translations and reflections give the same invariances for this law. This proves the desired bulk limit without assuming an infinite-volume drive dynamics.
+\section{Part II: Product Comparison, Mixing, and Stationary Local Limit}
+
+Use the finite graph comparisons of MONOTONICITY §§3--5. Write \(\pi_I\) for the stationary law on a finite interval \(I\) and \(\nu\) for its bulk limit. The following conclusions do not require any bound on the speed of convergence.
+
+\subsection{1. Comparison with independent blocks}
+
+For disjoint finite subintervals \(I_1,\ldots,I_m\) of \(I\),
+\[
+                       \pi_I \succeq \bigotimes_{j=1}^m \pi_{I_j},   \tag{1}
+\]
+with the right side extended by vacancies. Indeed initially kill all exits from each \(I_j\) and put one active at every site of those subintervals only. Their stabilization laws are independent because the instruction stacks are disjoint. Add one active at each remaining site and restore the killed options one by one. By taking \(I\) to infinity we can replace \(\pi_I\) on the left by \(\nu\) restricted to any finite set containing the blocks.
+
+We use the elementary finite coupling form of stochastic order. Given two laws on a finite partially ordered set, connect lower states to upper states by edges precisely when the upper state dominates the lower one. Put capacities equal to the respective masses on the source and sink edges, and capacity two across the order edges. For every lower subset, its mass is at most the upper mass of its upward closure by the test on that closure. Every cut therefore has capacity at least one. A unit flow gives a coupling supported on ordered pairs.
+
+\subsection{2. Total variation comparison and density}
+
+Write \(\rho=\nu(\eta_0=1)\), where \(\eta_x\) denotes occupancy. For \(W_j\subset I_j\), the total variation distance satisfies
+\[
+ \left\|\nu_{\cup W_j}-
+              \bigotimes_{j=1}^m \nu_{W_j}\right\|_{\rm TV}
+        \le 2\sum_{j=1}^m\sum_{x\in W_j}
+                         \big(\rho-\pi_{I_j}(\eta_x=1)\big).         \tag{2}
+\]
+Indeed each compared law dominates the same product of the \(\pi_{I_j}\) restricted to the windows. In the ordered coupling with that product, the probability of any discrepancy is bounded by its expected number. Both couplings have the same expected discrepancy count by translation invariance of \(\nu\), which proves (2).
+
+For any fixed number of windows of bounded diameter whose pairwise distances go to infinity, take disjoint enlargements with boundary distances tending to infinity. Every summand tends to zero by the interval limit. This proves mixing of every finite order, first for cylinder events and then by approximation for arbitrary events. The same reasoning gives a uniform comparison inside any interval containing these enlarged blocks, since its law lies between the product and the bulk law.
+
+In particular the single-site density agrees with the limiting mean density on finite intervals. Each marginal of \(\pi_I\) is at most \(\rho\), and all sites at distance at least \(L\) from either endpoint have marginal at least \(\pi_{[-L,L]}(\eta_0=1)\). Take \(|I|\to\infty\) first and \(L\to\infty\) next. This argument does not require identifying the mean density with any other model parameter.
+
+\subsection{3. A translation-equivariant construction from independent labels}
+
+Sample an independent uniform variable \(U_x\) at each site \(x\in\mathbb Z\), and an independent sequence of uniform variables \(V_{x,m}\), \(m\ge0\), there, with all labels independent. For level \(m\), cut the edge \((x,x+1)\) when \(U_x\le2^{-m}\). Each level has finite interval blocks almost surely, and these partitions are nested. Every given finite interval eventually lies inside one block almost surely, since each interior edge has positive \(U_x\).
+
+Conditional on the cuts at all levels, sample independent single-site laws at level zero from \(V_{x,0}\). Given the field at level \(m-1\), consider each parent interval \(I\) at level \(m\). By (1) choose a coupling of the product of the child laws with \(\pi_I\) supported on inclusion. Use the conditional upper-state distribution given the sampled child pattern. Sample this distribution with \(V_{\min I,m}\). Fix one coupling and a common ordering of configurations for each possible ordered list of child lengths. There are only countably many such lists. Thus the choices depend only on relative positions. Values on conditional null events can be chosen to contain the lower pattern.
+
+Inductively the level-\(m\) configurations, conditional on all cuts, are independent across blocks with the correct stationary laws. They increase coordinatewise. Hence they have a pointwise limit measurable in the independent labels. Every operation commutes with translations. Conditional on the cuts, any fixed window is eventually in an interval whose two endpoints recede to infinity. Its level marginals converge to \(\nu\) by cofinality. Thus the limiting field has law \(\nu\), giving a translation-equivariant factor of independent identically distributed labels.
+
+The construction gives finite certificates for occupied coordinates almost surely on the event of occupancy, by stopping at the first occupied level and exposing the finitely many relevant blocks and labels. It makes no finite determination claim for vacant coordinates.
+
+\subsection{4. Extension to finite subsets of an infinite graph}
+
+The same comparison gives a local limit along any cofinal exhaustion of a countable graph with fixed positive finite sleep rates and a fixed jump kernel killed upon leaving the chosen finite set. Assume that on every finite set the sink is reachable from every site. The all-active stabilization is invariant under each drive, and it is the unique stationary law for any drive assigning positive probability to every vertex by the argument of PROOF §5. Comparing arbitrary nested finite sets gives a directed family of increasing laws on cylinder events of the form “all sites of this set are occupied.” Inclusion-exclusion and cofinality give a common limit on all patterns. Any automorphism preserving the jump kernel and the rates preserves this law.
+
+In particular this applies to all finite subsets of \(\mathbb Z^d\) for the symmetric nearest-neighbor process. The comparison with independent blocks, and hence the estimate (2) and mixing of all orders in this translation-invariant case, apply also to separated finite subsets enlarged by boxes of radius tending to infinity.
+
+The factor construction extends to \(\mathbb Z^d\) as well. At each level \(m\ge1\) assign fresh independent continuous priorities to sites. Each site \(x\) selects the minimum-priority center in the box \(x+[-2^m,2^m]^d\). The partition by selected centers has finite cells. For each fixed \(x,y\), the probability that they select different centers is bounded by the ratio of the symmetric difference to the union of their two boxes. This follows by considering the position of the minimum on the union. These probabilities are summable in \(m\) for fixed \(x,y\).
+
+Define a new partition at \(m\) by agreement of centers at every level \(l\ge m\). These partitions are nested and have finite cells. Almost surely every pair of sites eventually belongs to the same cell, by summability and countability. Start with singleton cells at level zero. The conditional couplings in §3 work for arbitrary finite cells by the same product comparison. Use lexicographic minima and choose couplings by the finite cell shapes and subdivisions up to translation. This gives a translation-equivariant factor with the stated bulk law in every dimension. The use of infinitely many future partitions here does not give the finite certificates from the one-dimensional construction.
+\section{Part III: Single-Site Versus Mean Sleeper Density and $L^2$ Convergence}
+
+Use the finite graph theorems in MONOTONICITY and the product estimate in EXHAUSTIONS. Fix any dimension \(d\ge1\) and \(0<\lambda<\infty\). Use rate-one simple symmetric walks with killing at the first exit on finite subsets of \(\mathbb Z^d\). Write \(\pi_V\) for the finite stationary sleeper law. Write \(\nu\) for the local limit along centered cubes.
+
+\subsection{1. Arbitrary exhaustions and the bulk density}
+
+First, EXHAUSTIONS §4 proves that every increasing exhaustion gives this same \(\nu\). The sets may be disconnected. For PC-10347, put \(Q_m=[-m,m]^d\cap\mathbb Z^d\), \(\rho_m=\pi_{Q_m}(\eta_0=1)\) and \(\rho=\nu(\eta_0=1)\). Then \(\rho_m\uparrow\rho\). For any finite \(V\) and \(x+Q_m\subseteq V\),
+\[
+                \rho_m\le \pi_V(\eta_x=1)\le \rho.
+\]
+The first comparison follows by translation and inclusion. For the second, take arbitrarily large cubes containing \(V\). For every fixed \(m\), the fraction of \(x\in V\) where the first comparison need not hold tends to zero along any sequence with boundary-to-volume ratio tending to zero. Indeed these sites are within distance \(dm\) of the vertex boundary. The mean sleeper fraction therefore tends to \(\rho\), which proves the asserted equality with the central-site limit.
+
+In fact the fraction converges in \(L^2\). The average of \(\nu\) on \(V\) has variance tending to zero by mixing. For each fixed distance bound \(b\), at most \(|V|(2b+1)^d\) pairs have sup distance at most \(b\). All remaining covariances tend to zero uniformly as \(b\) grows. Couple \(\pi_V\) below \(\nu|_V\) by stochastic order. The expectation of the absolute difference of their fractions equals the difference of their expectations, which tends to zero. The difference is bounded by one.
+\end{document}

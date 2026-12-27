@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "PC-10347: Single-Site Versus Mean Sleeper Density and L^2 Bulk Convergence for Wired Activated Random Walk"
+message: "If you use this work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: "University of Hong Kong"
+date-released: "2026-12-26"
+license: CC-BY-4.0
